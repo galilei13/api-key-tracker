@@ -35,7 +35,7 @@ When you juggle multiple AI API accounts (OpenAI, Anthropic, Gemini, etc.), it's
 
 ## Screenshot
 
-> *(Add a screenshot here after your first run)*
+![API Key Tracker](Screenshot.png)
 
 ---
 
