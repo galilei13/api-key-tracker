@@ -1,3 +1,5 @@
+[فارسی](README.fa.md)
+
 # API Key Tracker
 
 A lightweight, privacy-first local web app to manage your API keys and track their rate limit reset timers — all running on your own machine, no cloud required.
