@@ -1,0 +1,30 @@
+# ── Private data ──────────────────────────────────────────────────────────────
+# Never commit this — it contains your real API keys
+data.json
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+.env
+
+# ── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ── Editor / IDE ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Claude Code internals ─────────────────────────────────────────────────────
+.claude/
+.agents/
+skills-lock.json

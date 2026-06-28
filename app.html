@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Key Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F2F0EB;
+      --ink: #111111;
+      --dim: #888888;
+      --line: #DEDBD4;
+      --ember: #E83A00;
+      --white: #FFFFFF;
+      --green: #1d6a40;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 52px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-mark {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem; font-weight: 500;
+      color: var(--ember); text-decoration: none;
+    }
+    .nav-right {
+      display: flex; align-items: center; gap: 1.5rem;
+    }
+    .nav-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; color: var(--dim);
+      letter-spacing: 0.5px;
+    }
+
+    /* ── MAIN ── */
+    main {
+      padding-top: 52px;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+      padding-bottom: 5rem;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 3rem 0 2.5rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 2rem;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 1.5rem; flex-wrap: wrap;
+    }
+    .page-header-left .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; font-weight: 500;
+      color: var(--ember); letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .page-header-left h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 700; letter-spacing: -1.2px;
+      color: var(--ink); line-height: 1;
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex; gap: 3rem;
+      margin-bottom: 1.75rem;
+    }
+    .stat { display: flex; flex-direction: column; gap: 0.15rem; }
+    .stat-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem; font-weight: 700; color: var(--ink);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; color: var(--dim);
+      letter-spacing: 1.5px; text-transform: uppercase;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 0.55rem 1.25rem; border-radius: 2px;
+      border: none; cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn-primary { background: var(--ink); color: var(--bg); }
+    .btn-primary:hover { background: var(--ember); }
+    .btn-outline {
+      background: transparent; color: var(--ink);
+      border: 1.5px solid var(--line);
+    }
+    .btn-outline:hover { border-color: var(--ink); }
+    .btn-ghost {
+      background: transparent; color: var(--dim);
+      border: none; padding: 0.35rem 0.6rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; border-radius: 2px;
+    }
+    .btn-ghost:hover { color: var(--ink); background: rgba(0,0,0,0.04); }
+    .btn-ghost-danger {
+      background: transparent; color: var(--dim);
+      border: none; padding: 0.35rem 0.6rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; border-radius: 2px;
+    }
+    .btn-ghost-danger:hover { color: #c22000; background: rgba(194,32,0,0.05); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+    thead tr {
+      border-bottom: 2px solid var(--line);
+      background: var(--white);
+    }
+    th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; font-weight: 500;
+      letter-spacing: 1.8px; text-transform: uppercase;
+      color: var(--ember);
+      padding: 0.9rem 1.25rem;
+      text-align: left;
+    }
+    th.th-right { text-align: right; }
+
+    tbody tr {
+      border-bottom: 1px solid var(--line);
+      transition: background 0.1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(0,0,0,0.016); }
+
+    td {
+      padding: 0.95rem 1.25rem;
+      font-size: 0.88rem;
+      vertical-align: middle;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    /* Column: Account Name */
+    .td-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem; font-weight: 600; color: var(--ink);
+    }
+
+    /* Column: API Key */
+    .key-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem; color: var(--dim);
+      cursor: pointer; user-select: none;
+      padding: 0.3rem 0.6rem;
+      border: 1px solid var(--line); border-radius: 2px;
+      display: inline-block; white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .key-chip:hover { border-color: var(--ember); color: var(--ink); }
+    .key-chip.fetching { opacity: 0.5; cursor: wait; }
+    .key-chip.copied { border-color: var(--green); color: var(--green); background: rgba(29,106,64,0.05); }
+
+    /* Column: Remaining Limit */
+    .limit-input {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem; color: var(--ink);
+      background: transparent; border: 1px solid transparent;
+      border-radius: 2px; padding: 0.3rem 0.55rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .limit-input::placeholder { color: var(--dim); opacity: 0.6; }
+    .limit-input:hover { border-color: var(--line); }
+    .limit-input:focus { border-color: var(--ember); background: var(--white); }
+
+    /* Column: Timer */
+    .timer-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem; font-weight: 500;
+      white-space: nowrap;
+    }
+    .timer-idle   { color: var(--dim); }
+    .timer-active { color: var(--green); }
+    .timer-warn   { color: #b85a00; }
+    .timer-urgent { color: #c22000; }
+    .timer-done   { color: var(--dim); }
+
+    /* Column width hints */
+    th:nth-child(1) { width: 20%; }   /* Account Name */
+    th:nth-child(2) { width: 16%; }   /* API Key      */
+    th:nth-child(3) { width: 18%; }   /* Remaining    */
+    th:nth-child(4) { width: 14%; }   /* Time         */
+    th:nth-child(5) { width: 32%; }   /* Actions      */
+
+    /* Lock the action cell to a single line */
+    tbody tr:not(.empty-row) td:last-child { white-space: nowrap; }
+
+    /* Column: Actions */
+    .actions-cell {
+      display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem;
+    }
+    .btn-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; font-weight: 500;
+      padding: 0.38rem 0.9rem; border-radius: 2px;
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .btn-timer-start {
+      background: var(--ember); color: var(--white);
+      border: 1.5px solid var(--ember);
+    }
+    .btn-timer-start:hover { background: #c23000; border-color: #c23000; }
+    .btn-timer-reset {
+      background: transparent; color: var(--ember);
+      border: 1.5px solid var(--ember);
+    }
+    .btn-timer-reset:hover { background: var(--ember); color: var(--white); }
+
+    /* ── EMPTY STATE ── */
+    .empty-row td { padding: 0; border: none; }
+    .empty-box {
+      text-align: center; padding: 4.5rem 2rem;
+    }
+    .empty-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--dim); margin-bottom: 0.5rem;
+    }
+    .empty-box h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem; font-weight: 700; color: var(--ink);
+      margin-bottom: 0.35rem;
+    }
+    .empty-box p { font-size: 0.85rem; color: var(--dim); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(17,17,17,0.55);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white);
+      border: 1px solid var(--line); border-radius: 2px;
+      width: 100%; max-width: 480px; margin: 1rem;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 1.5rem 1.75rem 1.2rem;
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem; font-weight: 700; letter-spacing: -0.2px;
+    }
+    .modal-close {
+      background: none; border: none; cursor: pointer;
+      font-size: 1.1rem; color: var(--dim); line-height: 1;
+      padding: 0.25rem; transition: color 0.15s;
+    }
+    .modal-close:hover { color: var(--ink); }
+    .modal-body { padding: 1.75rem; }
+    .modal-foot {
+      padding: 1.2rem 1.75rem;
+      border-top: 1px solid var(--line);
+      display: flex; justify-content: flex-end; gap: 0.6rem;
+    }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; font-weight: 500;
+      letter-spacing: 1.8px; text-transform: uppercase;
+      color: var(--ember); display: block; margin-bottom: 0.4rem;
+    }
+    .form-input {
+      width: 100%;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem; color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line); border-radius: 2px;
+      padding: 0.62rem 0.9rem; outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .form-input:focus { border-color: var(--ember); background: var(--white); }
+    .form-input::placeholder { color: var(--dim); opacity: 0.55; }
+    .form-hint { font-size: 0.74rem; color: var(--dim); margin-top: 0.3rem; }
+
+    /* ── CONFIRM DIALOG ── */
+    .confirm-overlay {
+      display: none; position: fixed; inset: 0; z-index: 250;
+      background: rgba(17,17,17,0.5);
+      align-items: center; justify-content: center;
+    }
+    .confirm-overlay.open { display: flex; }
+    .confirm-box {
+      background: var(--white);
+      border: 1px solid var(--line); border-radius: 2px;
+      width: 100%; max-width: 360px; margin: 1rem;
+      padding: 1.75rem;
+    }
+    .confirm-box h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem; font-weight: 700; margin-bottom: 0.45rem;
+    }
+    .confirm-box p { font-size: 0.85rem; color: var(--dim); margin-bottom: 1.5rem; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+    .btn-danger {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 0.55rem 1.25rem; border-radius: 2px;
+      border: none; cursor: pointer;
+      background: #c22000; color: var(--white);
+      transition: background 0.15s;
+    }
+    .btn-danger:hover { background: #a01a00; }
+
+    /* ── TOAST ── */
+    .toast-container {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 300;
+      display: flex; flex-direction: column; gap: 0.5rem;
+      pointer-events: none;
+    }
+    .toast {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      background: var(--ink); color: var(--bg);
+      padding: 0.6rem 1rem; border-radius: 2px;
+      animation: toast-in 0.18s ease;
+    }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 1rem; }
+      main { padding-left: 1rem; padding-right: 1rem; }
+      th, td { padding: 0.75rem 0.75rem; }
+      .stats-bar { gap: 1.75rem; }
+      .btn-timer { padding: 0.34rem 0.65rem; font-size: 0.68rem; }
+      .btn-ghost, .btn-ghost-danger { padding: 0.32rem 0.5rem; font-size: 0.67rem; }
+    }
+
+    @media (max-width: 540px) {
+      main { padding-left: 0.6rem; padding-right: 0.6rem; }
+      th, td { padding: 0.55rem 0.5rem; }
+      .stat-val { font-size: 1.2rem; }
+      .stats-bar { gap: 1.2rem; }
+      .btn-timer { padding: 0.3rem 0.5rem; font-size: 0.64rem; }
+      .btn-ghost, .btn-ghost-danger { font-size: 0.62rem; padding: 0.28rem 0.4rem; }
+      .key-chip { font-size: 0.7rem; padding: 0.22rem 0.4rem; }
+      .timer-val { font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-mark">AKT_</span>
+  <div class="nav-right">
+    <span class="nav-tag">api-key-tracker · localhost</span>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main>
+  <div class="page-header">
+    <div class="page-header-left">
+      <p class="eyebrow">Local Tool</p>
+      <h1>API Key Tracker</h1>
+    </div>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Add Key</button>
+  </div>
+
+  <div class="stats-bar" id="stats-bar"></div>
+
+  <div class="table-wrap">
+    <table id="keys-table">
+      <thead>
+        <tr>
+          <th>Account Name</th>
+          <th>API Key</th>
+          <th>Remaining Limit</th>
+          <th>Time Remaining</th>
+          <th class="th-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="keys-tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">Add API Key</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="modal-id" />
+      <div class="form-group">
+        <label class="form-label" for="f-name">Account Name</label>
+        <input class="form-input" type="text" id="f-name" placeholder="e.g. OpenAI — Acct 1" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="f-key">API Key</label>
+        <input class="form-input" type="text" id="f-key" placeholder="sk-..." autocomplete="off" />
+        <p class="form-hint">Stored locally in data.json — never leaves your machine.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="f-limit">Remaining Limit Note</label>
+        <input class="form-input" type="text" id="f-limit" placeholder="e.g. $70 remaining · $10 / 5 hrs" autocomplete="off" />
+        <p class="form-hint">Free text — you update this manually as you spend.</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveKey()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Delete this key?</h3>
+    <p>The entry will be permanently removed from data.json. This cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-danger" id="confirm-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- SET TIMER MODAL -->
+<div class="modal-overlay" id="timer-modal" onclick="handleTimerOverlay(event)">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-head">
+      <h3 id="tm-title">Set Timer</h3>
+      <button class="modal-close" onclick="closeTimerModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.82rem;color:var(--dim);margin-bottom:1.4rem;line-height:1.6">
+        Enter the time remaining shown on your provider's dashboard.
+      </p>
+      <div style="display:flex;gap:1rem;align-items:flex-end">
+        <div class="form-group" style="margin:0;flex:1">
+          <label class="form-label" for="tm-hours">Hours</label>
+          <input class="form-input" type="number" id="tm-hours"
+            min="0" max="99" placeholder="0"
+            onkeydown="tmKey(event,'h')" />
+        </div>
+        <div class="form-group" style="margin:0;flex:1">
+          <label class="form-label" for="tm-mins">Minutes</label>
+          <input class="form-input" type="number" id="tm-mins"
+            min="0" max="59" placeholder="0"
+            onkeydown="tmKey(event,'m')" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeTimerModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmSetTimer()">Set Timer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  'use strict';
+
+  let keys = [];
+  let tickInterval = null;
+  let pendingDeleteId = null;
+
+  // ─── Helpers ──────────────────────────────────────────────────────────────
+
+  function esc(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatCountdown(resetAt) {
+    if (!resetAt) return { text: '—', cls: 'timer-idle' };
+    const diff = resetAt - Date.now() / 1000;
+    if (diff <= 0) return { text: '00:00:00', cls: 'timer-done' };
+    const h = Math.floor(diff / 3600);
+    const m = Math.floor((diff % 3600) / 60);
+    const s = Math.floor(diff % 60);
+    const text = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    let cls = 'timer-active';
+    if (diff < 1800) cls = 'timer-warn';
+    if (diff < 300)  cls = 'timer-urgent';
+    return { text, cls };
+  }
+
+  function isRunning(k) {
+    return k.reset_at && (k.reset_at - Date.now() / 1000) > 0;
+  }
+
+  // ─── API calls ────────────────────────────────────────────────────────────
+
+  async function fetchKeys() {
+    const res = await fetch('/api/keys');
+    if (!res.ok) throw new Error('Failed to load keys');
+    keys = await res.json();
+    render();
+    startTick();
+  }
+
+  async function apiFetch(url, opts = {}) {
+    const res = await fetch(url, {
+      headers: {'Content-Type': 'application/json'},
+      ...opts,
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || `HTTP ${res.status}`);
+    }
+    if (res.status === 204) return null;
+    return res.json();
+  }
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+
+  function render() {
+    const tbody = document.getElementById('keys-tbody');
+
+    if (keys.length === 0) {
+      tbody.innerHTML = `
+        <tr class="empty-row">
+          <td colspan="5">
+            <div class="empty-box">
+              <p class="empty-label">No entries</p>
+              <h3>No API keys yet</h3>
+              <p>Click "+ Add Key" to start tracking your first key.</p>
+            </div>
+          </td>
+        </tr>`;
+      renderStats();
+      return;
+    }
+
+    tbody.innerHTML = keys.map(k => {
+      const { text: timerText, cls: timerCls } = formatCountdown(k.reset_at);
+      const running = isRunning(k);
+      return `
+        <tr data-id="${esc(k.id)}">
+          <td class="td-name">${esc(k.name)}</td>
+          <td>
+            <span
+              class="key-chip"
+              data-id="${esc(k.id)}"
+              onclick="copyKey('${esc(k.id)}', this)"
+              title="Click to copy API key"
+            >${esc(k.key_preview)}</span>
+          </td>
+          <td>
+            <input
+              class="limit-input"
+              type="text"
+              value="${esc(k.limit_note)}"
+              placeholder="e.g. $70 remaining"
+              data-id="${esc(k.id)}"
+              onblur="saveLimitNote(this)"
+              onkeydown="if(event.key==='Enter') this.blur()"
+            />
+          </td>
+          <td>
+            <span class="timer-val ${timerCls}" data-timer="${esc(k.id)}">${timerText}</span>
+          </td>
+          <td>
+            <div class="actions-cell">
+              <button
+                class="btn-timer ${running ? 'btn-timer-reset' : 'btn-timer-start'}"
+                onclick="openTimerModal('${esc(k.id)}')"
+              >${running ? 'Reset Timer' : 'Start Timer'}</button>
+              <button class="btn btn-ghost" onclick="openEditModal('${esc(k.id)}')">Edit</button>
+              <button class="btn btn-ghost-danger" onclick="confirmDelete('${esc(k.id)}')">Del</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+
+    renderStats();
+  }
+
+  function renderStats() {
+    const total   = keys.length;
+    const active  = keys.filter(k => isRunning(k)).length;
+    const idle    = total - active;
+    document.getElementById('stats-bar').innerHTML = `
+      <div class="stat">
+        <span class="stat-val">${total}</span>
+        <span class="stat-label">Total Keys</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val" style="color:var(--green)">${active}</span>
+        <span class="stat-label">Active Timers</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val" style="color:var(--dim)">${idle}</span>
+        <span class="stat-label">Idle / Expired</span>
+      </div>`;
+  }
+
+  // ─── Countdown tick ───────────────────────────────────────────────────────
+
+  function startTick() {
+    if (tickInterval) clearInterval(tickInterval);
+    tickInterval = setInterval(tick, 1000);
+  }
+
+  function tick() {
+    const now = Date.now() / 1000;
+    let needsRerender = false;
+
+    keys.forEach(k => {
+      const el = document.querySelector(`.timer-val[data-timer="${k.id}"]`);
+      if (!el) return;
+      const { text, cls } = formatCountdown(k.reset_at);
+      el.textContent = text;
+      el.className = `timer-val ${cls}`;
+      // If timer just crossed zero, trigger full re-render to flip button state
+      if (k.reset_at && k.reset_at <= now && k.reset_at > now - 2) {
+        needsRerender = true;
+      }
+    });
+
+    renderStats();
+    if (needsRerender) render();
+  }
+
+  // ─── Copy to clipboard ────────────────────────────────────────────────────
+
+  async function copyKey(id, el) {
+    if (el.classList.contains('fetching')) return;
+    const prev = el.textContent;
+    el.classList.add('fetching');
+    try {
+      const data = await apiFetch(`/api/keys/${id}/key`);
+      await navigator.clipboard.writeText(data.api_key);
+      el.classList.remove('fetching');
+      el.classList.add('copied');
+      el.textContent = 'copied!';
+      toast('API key copied to clipboard');
+      setTimeout(() => {
+        el.classList.remove('copied');
+        el.textContent = prev;
+      }, 1600);
+    } catch (e) {
+      el.classList.remove('fetching');
+      toast('Copy failed — ' + e.message);
+    }
+  }
+
+  // ─── Timer modal ─────────────────────────────────────────────────────────
+
+  let timerTargetId = null;
+
+  function openTimerModal(id) {
+    timerTargetId = id;
+    const k = keys.find(k => k.id === id);
+    document.getElementById('tm-title').textContent =
+      isRunning(k) ? `Reset Timer — ${k ? k.name : ''}` : `Start Timer — ${k ? k.name : ''}`;
+    document.getElementById('tm-hours').value = '';
+    document.getElementById('tm-mins').value  = '';
+    document.getElementById('timer-modal').classList.add('open');
+    setTimeout(() => document.getElementById('tm-hours').focus(), 60);
+  }
+
+  function closeTimerModal() {
+    document.getElementById('timer-modal').classList.remove('open');
+    timerTargetId = null;
+  }
+
+  function handleTimerOverlay(e) {
+    if (e.target === document.getElementById('timer-modal')) closeTimerModal();
+  }
+
+  function tmKey(e, field) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (field === 'h') document.getElementById('tm-mins').focus();
+    else confirmSetTimer();
+  }
+
+  async function confirmSetTimer() {
+    const id      = timerTargetId;
+    const hours   = parseInt(document.getElementById('tm-hours').value, 10) || 0;
+    const minutes = parseInt(document.getElementById('tm-mins').value,  10) || 0;
+
+    if (hours === 0 && minutes === 0) {
+      toast('Enter hours and/or minutes');
+      document.getElementById('tm-hours').focus();
+      return;
+    }
+    if (minutes > 59) {
+      toast('Minutes must be 0–59');
+      document.getElementById('tm-mins').focus();
+      return;
+    }
+
+    try {
+      const updated = await apiFetch(`/api/keys/${id}/start-timer`, {
+        method: 'POST',
+        body: JSON.stringify({ hours, minutes }),
+      });
+      const idx = keys.findIndex(k => k.id === id);
+      if (idx !== -1) keys[idx] = updated;
+      const label = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+      closeTimerModal();
+      render();
+      toast(`Timer set · resets in ${label}`);
+    } catch (e) {
+      toast('Error: ' + e.message);
+    }
+  }
+
+  // ─── Limit note inline save ───────────────────────────────────────────────
+
+  async function saveLimitNote(input) {
+    const id    = input.dataset.id;
+    const value = input.value;
+    const k     = keys.find(k => k.id === id);
+    if (!k || k.limit_note === value) return;
+    try {
+      const updated = await apiFetch(`/api/keys/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ limit_note: value }),
+      });
+      const idx = keys.findIndex(k => k.id === id);
+      if (idx !== -1) keys[idx] = updated;
+    } catch (e) {
+      toast('Save failed: ' + e.message);
+    }
+  }
+
+  // ─── Modal ────────────────────────────────────────────────────────────────
+
+  function openAddModal() {
+    document.getElementById('modal-title').textContent = 'Add API Key';
+    document.getElementById('modal-id').value   = '';
+    document.getElementById('f-name').value     = '';
+    document.getElementById('f-key').value      = '';
+    document.getElementById('f-limit').value    = '';
+    document.getElementById('modal-overlay').classList.add('open');
+    setTimeout(() => document.getElementById('f-name').focus(), 60);
+  }
+
+  async function openEditModal(id) {
+    const k = keys.find(k => k.id === id);
+    if (!k) return;
+    document.getElementById('modal-title').textContent = 'Edit API Key';
+    document.getElementById('modal-id').value  = k.id;
+    document.getElementById('f-name').value   = k.name;
+    document.getElementById('f-limit').value  = k.limit_note || '';
+    // Fetch the real key to pre-fill
+    try {
+      const data = await apiFetch(`/api/keys/${id}/key`);
+      document.getElementById('f-key').value = data.api_key;
+    } catch {
+      document.getElementById('f-key').value = '';
+    }
+    document.getElementById('modal-overlay').classList.add('open');
+    setTimeout(() => document.getElementById('f-name').focus(), 60);
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+
+  async function saveKey() {
+    const id        = document.getElementById('modal-id').value;
+    const name      = document.getElementById('f-name').value.trim();
+    const api_key   = document.getElementById('f-key').value.trim();
+    const limit_note = document.getElementById('f-limit').value.trim();
+
+    if (!name) { toast('Account name is required'); return; }
+    if (!api_key) { toast('API key is required'); return; }
+
+    try {
+      if (id) {
+        const updated = await apiFetch(`/api/keys/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ name, api_key, limit_note }),
+        });
+        const idx = keys.findIndex(k => k.id === id);
+        if (idx !== -1) keys[idx] = updated;
+        toast('Key updated');
+      } else {
+        const created = await apiFetch('/api/keys', {
+          method: 'POST',
+          body: JSON.stringify({ name, api_key, limit_note }),
+        });
+        keys.push(created);
+        toast('Key added');
+      }
+      closeModal();
+      render();
+    } catch (e) {
+      toast('Error: ' + e.message);
+    }
+  }
+
+  // ─── Delete ───────────────────────────────────────────────────────────────
+
+  function confirmDelete(id) {
+    pendingDeleteId = id;
+    document.getElementById('confirm-overlay').classList.add('open');
+    document.getElementById('confirm-btn').onclick = async () => {
+      try {
+        await apiFetch(`/api/keys/${pendingDeleteId}`, { method: 'DELETE' });
+        keys = keys.filter(k => k.id !== pendingDeleteId);
+        closeConfirm();
+        render();
+        toast('Key deleted');
+      } catch (e) {
+        toast('Error: ' + e.message);
+      }
+    };
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirm-overlay').classList.remove('open');
+    pendingDeleteId = null;
+  }
+
+  // ─── Toast ────────────────────────────────────────────────────────────────
+
+  function toast(msg) {
+    const c = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    c.appendChild(el);
+    setTimeout(() => el.remove(), 2800);
+  }
+
+  // ─── Keyboard shortcuts ───────────────────────────────────────────────────
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); closeConfirm(); closeTimerModal(); }
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      openAddModal();
+    }
+  });
+
+  // ─── Init ─────────────────────────────────────────────────────────────────
+
+  fetchKeys().catch(e => {
+    document.getElementById('keys-tbody').innerHTML = `
+      <tr class="empty-row">
+        <td colspan="5">
+          <div class="empty-box">
+            <p class="empty-label">Connection error</p>
+            <h3>Could not reach the server</h3>
+            <p>Make sure server.py is running: <code>python3 server.py</code></p>
+          </div>
+        </td>
+      </tr>`;
+  });
+</script>
+
+</body>
+</html>
