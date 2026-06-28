@@ -48,7 +48,7 @@ When you juggle multiple AI API accounts (OpenAI, Anthropic, Gemini, etc.), it's
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/YOUR_USERNAME/api-key-tracker.git
+git clone https://github.com/galilei13/api-key-tracker.git
 cd api-key-tracker
 
 # 2. (Optional) create a virtual environment

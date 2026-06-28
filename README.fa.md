@@ -44,7 +44,7 @@
 
 ```bash
 # ۱. ریپو رو کلون کن
-git clone https://github.com/YOUR_USERNAME/api-key-tracker.git
+git clone https://github.com/galilei13/api-key-tracker.git
 cd api-key-tracker
 
 # ۲. (اختیاری) یک محیط مجازی بساز
